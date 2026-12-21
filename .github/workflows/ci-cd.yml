@@ -199,12 +199,11 @@ jobs:
     - name: Setup Supabase CLI
       uses: supabase/setup-cli@v1
       with:
-        version: latest
+        version: 2.122.1  # 3.x rejects this config (inbucket section); init --force would replace it
 
     - name: Start Supabase
       run: |
-        supabase init --force
-        supabase start --workdir supabase
+        supabase start
       env:
         POSTGRES_PASSWORD: postgres
         SUPABASE_DB_PASSWORD: postgres
@@ -215,7 +214,7 @@ jobs:
         sleep 90
         
         # Verify services are running
-        supabase status --workdir supabase
+        supabase status
 
     - name: Setup test user and schema
       run: |
