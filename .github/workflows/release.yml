@@ -63,8 +63,9 @@ jobs:
         java-version: '17'
         
     - name: Setup Flutter
-      uses: subosito/flutter-action@v2
+      uses: subosito/flutter-action@v2.24.0
       with:
+        flutter-version: '3.41.6'  # 3.50 needs analyzer 13+, which freezed 3 does not support
         channel: 'stable'
         
     - name: Get dependencies
