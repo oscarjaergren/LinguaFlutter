@@ -107,19 +107,18 @@ class PracticeStatsModal extends ConsumerWidget {
             if (sessionState.sessionStartTime != null) ...[
               Consumer(
                 builder: (context, ref, child) {
-                  final duration = DateTime.now().difference(sessionState.sessionStartTime!);
+                  final duration = DateTime.now().difference(
+                    sessionState.sessionStartTime!,
+                  );
                   final minutes = duration.inMinutes;
                   final seconds = duration.inSeconds % 60;
-                  final formattedDuration = minutes > 0 
-                      ? '$minutes min $seconds sec' 
+                  final formattedDuration = minutes > 0
+                      ? '$minutes min $seconds sec'
                       : '$seconds sec';
-                  
+
                   return Text(
                     'Time: $formattedDuration',
-                    style: TextStyle(
-                      color: Colors.grey[600], 
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 16),
                   );
                 },
               ),
