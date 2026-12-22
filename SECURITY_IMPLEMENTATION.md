@@ -38,21 +38,14 @@ This document outlines the security measures implemented for LinguaFlutter web a
    - Consider using backend proxy for sensitive API calls
 
 ### 2. Test User in Production Database
-**Status:** ⚠️ REQUIRES MANUAL ACTION
+**Status:** Fixed for new databases
 
-**Issue:**
-- Migration creates test user `test@linguaflutter.dev` / `testpass123`
-- This user will exist in production
+The test login now lives in `supabase/seed.sql`, which runs locally and in CI only. Databases
+migrated before this change may still have the user. Delete it there:
 
-**Resolution Required:**
-1. Create separate migration file for development:
-   ```bash
-   # Create: supabase/migrations/dev/seed_test_user.sql
-   # Move test user creation code there
-   # Only run dev migrations in local environment
-   ```
-
-2. Or remove test user creation from `20241206000000_initial_schema.sql` lines 213-311
+```sql
+DELETE FROM auth.users WHERE id = '00000000-0000-0000-0000-000000000001';
+```
 
 ### 3. Production URL Configuration
 **Status:** ⚠️ REQUIRES MANUAL ACTION
@@ -277,7 +270,8 @@ Current implementation uses `LoggerService`:
 
 ### Critical (Must Complete)
 - [ ] Rotate all API keys (Supabase, Gemini)
-- [ ] Remove test user from production migration
+- [x] Remove test user from production migration
+- [ ] Delete the test user from the live database, if it exists
 - [ ] Update Supabase config with production URLs
 - [ ] Configure security headers on hosting platform
 - [ ] Verify HTTPS is enforced
