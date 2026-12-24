@@ -131,26 +131,9 @@ dart format .
 
 ### Web Deployment
 
-The app is configured for automatic deployment to Vercel via GitHub Actions.
+Pushes to `master` publish the web build to https://oscarjaergren.github.io/LinguaFlutter/ (GitHub Pages, `deploy` job in `ci-cd.yml`).
 
-1. Set up GitHub secrets:
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-   - `SENTRY_DSN` (optional)
-   - `SENTRY_AUTH_TOKEN` (optional)
-   - `VERCEL_TOKEN`
-
-2. Push to `master` branch to trigger deployment
-
-### Manual Deployment
-
-```bash
-# Build for production
-flutter build web --release
-
-# Deploy to Vercel
-vercel --prod
-```
+It needs the `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets; `SENTRY_DSN` is optional. The web build is public, so never pass it private API keys.
 
 ## Error Tracking
 

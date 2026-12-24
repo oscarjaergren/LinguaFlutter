@@ -56,9 +56,8 @@ SENTRY_DSN=https://your-sentry-dsn@sentry.io/your-project-id
 When you push to `master` branch:
 
 1. **CI/CD Pipeline** runs tests and builds
-2. **Vercel Deployment** builds and deploys to production
-3. **Sentry Release** creates release with commit tracking
-4. **Error Tracking** begins immediately
+2. **GitHub Pages** publishes the web build
+3. **Error Tracking** begins immediately
 
 ### Manual Steps (if needed)
 
@@ -69,10 +68,7 @@ flutter pub get
 # 2. Build for production with Sentry DSN
 flutter build web --release --dart-define=SENTRY_DSN=your_dsn_here
 
-# 3. Deploy to Vercel
-vercel --prod
-
-# 4. Create Sentry release (optional)
+# 3. Create Sentry release (optional)
 npx @sentry/cli releases new lingua_flutter@1.0.0
 ```
 
@@ -117,9 +113,7 @@ npx @sentry/cli releases new lingua_flutter@1.0.0
 
 ## Debugging Production Issues
 
-### When Vercel Fails
-
-If your Vercel deployment has issues:
+### When a Deployment Misbehaves
 
 1. **Check Sentry Issues** first - errors often explain deployment failures
 2. **Look at Release Health** - see if new version introduced problems
@@ -157,10 +151,7 @@ If your Vercel deployment has issues:
 - You can add data filtering in `beforeSend` callback
 
 ### CSP Headers
-Your `vercel.json` already includes Sentry domains in CSP:
-```json
-"connect-src": "... https://*.ingest.sentry.io"
-```
+GitHub Pages cannot send custom headers, so the site has no CSP.
 
 ## Troubleshooting
 
@@ -217,7 +208,7 @@ If Sentry or other services are down:
 
 - **Sentry Documentation**: https://docs.sentry.io/platforms/flutter/
 - **Flutter Debugging**: https://docs.flutter.dev/testing/debugging
-- **Vercel Support**: https://vercel.com/docs
+- **GitHub Pages**: https://docs.github.com/en/pages
 - **GitHub Actions**: https://docs.github.com/en/actions
 
 ---

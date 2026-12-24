@@ -10,6 +10,7 @@
 # 3. Build: Create builds for Web, Windows, Android, iOS
 # 4. Integration Tests: Run integration tests with Docker infrastructure
 # 5. Security Scan: Check for dependency vulnerabilities
+# 6. Deploy: Publish the web build to GitHub Pages (master only)
 #
 # WARNING: This is a HEAVY workflow - runs on every push to master/main
 # Consider using dev-ci.yml for lighter checks on feature branches
@@ -94,7 +95,7 @@ jobs:
         include:
           - platform: web
             os: ubuntu-latest
-            build-command: build web --release
+            build-command: build web --release --base-href /LinguaFlutter/
             artifact-path: build/web/
             artifact-name: web-build
             
@@ -140,16 +141,15 @@ jobs:
     - name: Generate code
       run: dart run build_runner build --delete-conflicting-outputs
       
+    # Builds are publicly downloadable: never pass private API keys here.
     - name: Build ${{ matrix.platform }}
       shell: bash
       run: |
         flutter ${{ matrix.build-command }} \
           --dart-define="SUPABASE_URL=${{ secrets.SUPABASE_URL }}" \
           --dart-define="SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" \
-          --dart-define="GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" \
-          --dart-define="GOOGLE_CLOUD_TTS_API_KEY=${{ secrets.GOOGLE_CLOUD_TTS_API_KEY }}" \
           --dart-define="SENTRY_DSN=${{ secrets.SENTRY_DSN }}" \
-          --dart-define="SENTRY_ENVIRONMENT=ci" \
+          --dart-define="SENTRY_ENVIRONMENT=${{ github.ref == 'refs/heads/master' && 'production' || 'ci' }}" \
           --dart-define="SENTRY_RELEASE=${{ github.sha }}"
       
     - name: Upload ${{ matrix.platform }} build artifacts
@@ -157,6 +157,31 @@ jobs:
       with:
         name: ${{ matrix.artifact-name }}
         path: ${{ matrix.artifact-path }}
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    needs: [build-matrix]
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: web-build
+        path: web
+
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: web
+
+    - id: pages
+      uses: actions/deploy-pages@v5
 
   integration-test:
     name: Integration Tests
