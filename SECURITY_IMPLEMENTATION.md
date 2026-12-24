@@ -136,7 +136,7 @@ additional_redirect_urls = [
 - Clear error messages when limit exceeded
 
 ### 4. Security Headers Configuration
-**Status:** ✅ DOCUMENTED
+**Status:** ⚠️ NOT APPLIED
 
 **Implementation:**
 Security headers must be configured on the web server/hosting platform.
@@ -152,50 +152,14 @@ Permissions-Policy: geolocation=(), microphone=(), camera=()
 
 **Platform Configuration:**
 
-**Vercel** (`vercel.json`):
-```json
-{
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://yhnnxruwmcmekrpmdixw.supabase.co https://generativelanguage.googleapis.com;"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        }
-      ]
-    }
-  ]
-}
-```
+**Not applied.** GitHub Pages cannot send custom headers. Use a host that can if these are needed.
 
 ### 5. HTTPS Configuration
 **Status:** ✅ DOCUMENTED
 
 **Requirements:**
-1. **Hosting Platform:** Vercel provides automatic HTTPS
+1. **Hosting Platform:** GitHub Pages serves HTTPS
 2. **Supabase:** Already uses HTTPS by default
-3. **Force HTTPS:** Configured in `vercel.json`
-
-**Vercel Configuration:**
-```json
-{
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
-}
-```
 
 **Supabase Cookie Settings:**
 Supabase automatically sets secure cookies when using HTTPS. Verify in `supabase/config.toml`:
@@ -305,7 +269,6 @@ Current implementation uses `LoggerService`:
 ```bash
 SUPABASE_URL=your_production_url
 SUPABASE_ANON_KEY=your_production_anon_key
-GEMINI_API_KEY=your_production_gemini_key
 ```
 
 ### Build Command
@@ -313,13 +276,9 @@ GEMINI_API_KEY=your_production_gemini_key
 flutter build web --release --dart-define=ENVIRONMENT=production
 ```
 
-### Hosting Platform: Vercel
+### Hosting Platform: GitHub Pages
 
-**Deployed on:** Vercel  
-**Free Tier:** 100GB bandwidth/month, 6000 build minutes/month  
-**Features:** Automatic HTTPS, security headers, SPA routing, GitHub integration
-
-**Configuration:** See `vercel.json` in project root
+Published by the `deploy` job in `ci-cd.yml`.
 
 ---
 
